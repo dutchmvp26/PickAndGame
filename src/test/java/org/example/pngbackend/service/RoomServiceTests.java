@@ -45,7 +45,6 @@ class RoomServiceTests {
     private RoomService roomService;
 
     // ---------- helper ----------
-
     private RoomDomain buildRoom(RoomStatus status, int numberOfPlayers) {
         return new RoomDomain(
                 1L,
