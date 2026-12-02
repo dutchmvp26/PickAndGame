@@ -32,7 +32,7 @@ public class JwtService {
                 .compact();
     }
 
-    // verifies the signature and the expiry, and throws a JwtException if either is wrong
+
     public String extractUsername(String token) {
         Claims claims = Jwts.parser()
                 .verifyWith(key)

@@ -44,7 +44,6 @@ public class AuthController {
     public AuthResponse login(@Valid @RequestBody LoginRequest request) {
         String username = request.username().trim().toLowerCase();
 
-        // throws BadCredentialsException if the password is wrong
         authenticationManager.authenticate(
                 UsernamePasswordAuthenticationToken.unauthenticated(username, request.password()));
 

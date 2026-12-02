@@ -1,114 +1,114 @@
-name: Java CI
+  name: Backend CI
 
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  on:
+    push:
+      branches: [main]
+    pull_request:
+      branches: [main]
 
-jobs:
-  # 1. Compile once and create the jar that CD will deploy
-  build:
-    runs-on: ubuntu-latest
+  jobs:
+    # 1. Compile once and create the jar that CD will deploy
+    build:
+      runs-on: ubuntu-latest
 
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v5
+      steps:
+        - name: Check out repository
+          uses: actions/checkout@v5
 
-      - name: Set up Java
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "17"
-          cache: gradle
+        - name: Set up Java
+          uses: actions/setup-java@v5
+          with:
+            distribution: temurin
+            java-version: "17"
+            cache: gradle
 
-      - name: Make Gradle wrapper executable
-        run: chmod +x gradlew
+        - name: Make Gradle wrapper executable
+          run: chmod +x gradlew
 
-      - name: Build application
-        run: ./gradlew bootJar
+        - name: Build application
+          run: ./gradlew bootJar
 
-      - name: Pick the runnable jar
-        run: cp "$(ls build/libs/*.jar | grep -v plain | head -n 1)" app.jar
+        - name: Pick the runnable jar
+          run: cp "$(ls build/libs/*.jar | grep -v plain | head -n 1)" app.jar
 
-      - name: Upload JAR artifact (for CD)
-        uses: actions/upload-artifact@v4
-        with:
-          name: backend-jar
-          path: app.jar
-          if-no-files-found: error
-          retention-days: 7
+        - name: Upload JAR artifact (for CD)
+          uses: actions/upload-artifact@v4
+          with:
+            name: backend-jar
+            path: app.jar
+            if-no-files-found: error
+            retention-days: 7
 
-  # 2. Run the unit tests and create the coverage report
-  test:
-    needs: build
-    runs-on: ubuntu-latest
+    # 2. Run the unit tests and create the coverage report
+    test:
+      needs: build
+      runs-on: ubuntu-latest
 
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v5
+      steps:
+        - name: Check out repository
+          uses: actions/checkout@v5
 
-      - name: Set up Java
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "17"
-          cache: gradle
+        - name: Set up Java
+          uses: actions/setup-java@v5
+          with:
+            distribution: temurin
+            java-version: "17"
+            cache: gradle
 
-      - name: Make Gradle wrapper executable
-        run: chmod +x gradlew
+        - name: Make Gradle wrapper executable
+          run: chmod +x gradlew
 
-      - name: Run unit tests
-        run: ./gradlew clean test jacocoTestReport
+        - name: Run unit tests
+          run: ./gradlew clean test jacocoTestReport
 
-      - name: Upload SonarQube artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: sonar-artifacts
-          path: |
-            build/classes/
-            build/reports/jacoco/test/jacocoTestReport.xml
-          if-no-files-found: error
-          retention-days: 3
+        - name: Upload SonarQube artifacts
+          uses: actions/upload-artifact@v4
+          with:
+            name: sonar-artifacts
+            path: |
+              build/classes/
+              build/reports/jacoco/test/jacocoTestReport.xml
+            if-no-files-found: error
+            retention-days: 3
 
-  # 3. Send code + coverage to SonarQube (only on main)
-  sonarqube:
-    if: github.ref == 'refs/heads/main'
-    needs: test
-    runs-on: ubuntu-latest
+    # 3. Send code + coverage to SonarQube (only on main)
+    sonarqube:
+      if: github.ref == 'refs/heads/main'
+      needs: test
+      runs-on: ubuntu-latest
 
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v5
-        with:
-          fetch-depth: 0 # Sonar needs the full history
+      steps:
+        - name: Check out repository
+          uses: actions/checkout@v5
+          with:
+            fetch-depth: 0 # Sonar needs the full history
 
-      - name: Set up Java
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "17"
-          cache: gradle
+        - name: Set up Java
+          uses: actions/setup-java@v5
+          with:
+            distribution: temurin
+            java-version: "17"
+            cache: gradle
 
-      - name: Make Gradle wrapper executable
-        run: chmod +x gradlew
+        - name: Make Gradle wrapper executable
+          run: chmod +x gradlew
 
-      - name: Cache SonarQube packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.sonar/cache
-          key: ${{ runner.os }}-sonar
-          restore-keys: ${{ runner.os }}-sonar
+        - name: Cache SonarQube packages
+          uses: actions/cache@v4
+          with:
+            path: ~/.sonar/cache
+            key: ${{ runner.os }}-sonar
+            restore-keys: ${{ runner.os }}-sonar
 
-      # Files created by the test job
-      - name: Download SonarQube artifacts
-        uses: actions/download-artifact@v5
-        with:
-          name: sonar-artifacts
-          path: build/
+        # Files created by the test job
+        - name: Download SonarQube artifacts
+          uses: actions/download-artifact@v5
+          with:
+            name: sonar-artifacts
+            path: build/
 
-      # No "clean" and "-x test": keep the downloaded files, don't rerun tests
-      - name: Run SonarQube analysis
-        run: ./gradlew sonar -x test
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        # No "clean" and "-x test": keep the downloaded files, don't rerun tests
+        - name: Run SonarQube analysis
+          run: ./gradlew sonar -x test
+          env:
+            SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
