@@ -7,7 +7,10 @@ import java.util.Optional;
 
 public interface ParticipantRepository {
 
-    ParticipantDomain save(ParticipantDomain participant);
+    ParticipantDomain save(
+            ParticipantDomain participant,
+            String username
+    );
 
     Optional<ParticipantDomain> findById(Long id);
 

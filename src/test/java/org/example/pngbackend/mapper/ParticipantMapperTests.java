@@ -3,6 +3,7 @@ package org.example.pngbackend.mapper;
 import org.example.pngbackend.domain.ParticipantDomain;
 import org.example.pngbackend.entity.Participant;
 import org.example.pngbackend.entity.Room;
+import org.example.pngbackend.entity.User;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -15,15 +16,19 @@ class ParticipantMapperTests {
     private final ParticipantMapper mapper = new ParticipantMapper();
 
     @Test
-    void toEntity_shouldCopyNameAndAttachRoom() {
+    void toEntity_shouldCopyNameAndAttachRoomAndUser() {
         Room room = new Room();
-        ParticipantDomain domain = new ParticipantDomain(null, "Anna", 1L);
+        User user = new User();
 
-        Participant entity = mapper.toEntity(domain, room);
+        ParticipantDomain domain =
+                new ParticipantDomain(null, "Anna", 1L);
+
+        Participant entity = mapper.toEntity(domain, room, user);
 
         assertNull(entity.getId());
         assertEquals("Anna", entity.getName());
         assertSame(room, entity.getRoom());
+        assertSame(user, entity.getUser());
     }
 
     @Test

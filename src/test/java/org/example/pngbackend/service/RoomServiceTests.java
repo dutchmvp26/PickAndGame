@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -45,6 +46,7 @@ class RoomServiceTests {
     private RoomService roomService;
 
     // ---------- helper ----------
+
     private RoomDomain buildRoom(RoomStatus status, int numberOfPlayers) {
         return new RoomDomain(
                 1L,
@@ -300,15 +302,22 @@ class RoomServiceTests {
         RoomDomain room = buildRoom(RoomStatus.WAITING, 4);
         when(roomRepository.findByRoomCodeForUpdate("ABC123")).thenReturn(Optional.of(room));
         when(participantRepository.countByRoomId(1L)).thenReturn(2L);
-        when(participantRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(participantRepository.save(
+                any(ParticipantDomain.class),
+                anyString()
+        )).thenAnswer(invocation -> invocation.getArgument(0));
 
         // Act
-        ParticipantDomain participant = roomService.joinRoom("ABC123", "Anna");
+        ParticipantDomain participant =
+                roomService.joinRoom("ABC123", "Anna", "anna");
 
         // Assert
         assertEquals("Anna", participant.getName());
         assertEquals(1L, participant.getRoomId());
-        verify(participantRepository).save(any());
+        verify(participantRepository).save(
+                any(ParticipantDomain.class),
+                anyString()
+        );
     }
 
     @Test
@@ -317,10 +326,13 @@ class RoomServiceTests {
         RoomDomain room = buildRoom(RoomStatus.WAITING, 4);
         when(roomRepository.findByRoomCodeForUpdate("ABC123")).thenReturn(Optional.of(room));
         when(participantRepository.countByRoomId(1L)).thenReturn(0L);
-        when(participantRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(participantRepository.save(
+                any(ParticipantDomain.class),
+                anyString()
+        )).thenAnswer(invocation -> invocation.getArgument(0));
 
         // Act
-        roomService.joinRoom("  abc123 ", "Anna");
+        roomService.joinRoom("  abc123 ", "Anna", "anna");
 
         // Assert
         verify(roomRepository).findByRoomCodeForUpdate("ABC123");
@@ -332,10 +344,14 @@ class RoomServiceTests {
         RoomDomain room = buildRoom(RoomStatus.WAITING, 4);
         when(roomRepository.findByRoomCodeForUpdate("ABC123")).thenReturn(Optional.of(room));
         when(participantRepository.countByRoomId(1L)).thenReturn(3L);
-        when(participantRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(participantRepository.save(
+                any(ParticipantDomain.class),
+                anyString()
+        )).thenAnswer(invocation -> invocation.getArgument(0));
 
         // Act
-        ParticipantDomain participant = roomService.joinRoom("ABC123", "Last Player");
+        ParticipantDomain participant =
+                roomService.joinRoom("ABC123", "Last Player", "anna");
 
         // Assert
         assertEquals("Last Player", participant.getName());
@@ -349,7 +365,7 @@ class RoomServiceTests {
         // Act
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
-                () -> roomService.joinRoom("NOPE12", "Anna")
+                () -> roomService.joinRoom("NOPE12", "Anna", "anna")
         );
 
         // Assert
@@ -367,7 +383,7 @@ class RoomServiceTests {
         // Act
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
-                () -> roomService.joinRoom("ABC123", "Anna")
+                () -> roomService.joinRoom("ABC123", "Anna", "anna")
         );
 
         // Assert
@@ -385,7 +401,7 @@ class RoomServiceTests {
         // Act
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
-                () -> roomService.joinRoom("ABC123", "Anna")
+                () -> roomService.joinRoom("ABC123", "Anna", "anna")
         );
 
         // Assert
@@ -403,13 +419,16 @@ class RoomServiceTests {
         // Act
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
-                () -> roomService.joinRoom("ABC123", "Anna")
+                () -> roomService.joinRoom("ABC123", "Anna", "anna")
         );
 
         // Assert
         assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
         assertEquals("Room is full.", exception.getReason());
-        verify(participantRepository, never()).save(any());
+        verify(participantRepository, never()).save(
+                any(ParticipantDomain.class),
+                anyString()
+        );
     }
 
     @Test
@@ -422,8 +441,12 @@ class RoomServiceTests {
         // Act + Assert: the domain rule "Name is required." kicks in
         assertThrows(
                 IllegalArgumentException.class,
-                () -> roomService.joinRoom("ABC123", "   ")
+                () -> roomService.joinRoom("ABC123", "   ", "anna")
         );
-        verify(participantRepository, never()).save(any());
+
+        verify(participantRepository, never()).save(
+                any(ParticipantDomain.class),
+                anyString()
+        );
     }
 }

@@ -3,11 +3,16 @@ package org.example.pngbackend.repositoryimplementations;
 import org.example.pngbackend.domain.ParticipantDomain;
 import org.example.pngbackend.entity.Participant;
 import org.example.pngbackend.entity.Room;
+import org.example.pngbackend.entity.User;
 import org.example.pngbackend.mapper.ParticipantMapper;
 import org.example.pngbackend.repository.ParticipantRepository;
 import org.example.pngbackend.repository.JpaParticipantRepository;
 import org.example.pngbackend.repository.JpaRoomRepository;
+import org.example.pngbackend.repository.JpaUserRepository;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Repository;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,24 +22,38 @@ public class ParticipantRepositoryImpl implements ParticipantRepository {
 
     private final JpaParticipantRepository jpa;
     private final JpaRoomRepository jpaRooms;
+    private final JpaUserRepository jpaUsers;
     private final ParticipantMapper mapper;
 
     public ParticipantRepositoryImpl(
             JpaParticipantRepository jpa,
             JpaRoomRepository jpaRooms,
+            JpaUserRepository jpaUsers,
             ParticipantMapper mapper
     ) {
         this.jpa = jpa;
         this.jpaRooms = jpaRooms;
+        this.jpaUsers = jpaUsers;
         this.mapper = mapper;
     }
 
     @Override
-    public ParticipantDomain save(ParticipantDomain participant) {
-
+    public ParticipantDomain save(
+            ParticipantDomain participant,
+            String username
+    ) {
         Room room = jpaRooms.getReferenceById(participant.getRoomId());
 
-        Participant saved = jpa.save(mapper.toEntity(participant, room));
+        User user = jpaUsers.findByUsername(username)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Authenticated user not found."
+                ));
+
+        Participant entity = mapper.toEntity(participant, room, user);
+
+        Participant saved = jpa.save(entity);
+
         return mapper.toDomain(saved);
     }
 

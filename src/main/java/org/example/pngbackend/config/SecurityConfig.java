@@ -37,7 +37,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
                         .requestMatchers("/actuator/health", "/error").permitAll()
-                        .anyRequest().authenticated())
+                        .requestMatchers("/ws", "/ws/**").permitAll()
+                        .anyRequest().authenticated()
+                )
 
 
                 .exceptionHandling(e -> e

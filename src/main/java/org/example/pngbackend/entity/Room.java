@@ -1,6 +1,7 @@
 package org.example.pngbackend.entity;
 
 import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 
 @Entity
@@ -34,6 +35,18 @@ public class Room {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private RoomStatusEntity status;
+
+    // the owner of the room.
+    // nullable for now because old rooms have no owner; make it
+    // nullable = false once the old data is cleaned up
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "created_by_user_id")
+    private User createdBy;
+
+    // the winning activity, filled in when voting is finished
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "chosen_activity_id")
+    private Activity chosenActivity;
 
     @Column(nullable = false)
     private LocalDateTime createdAt;
@@ -103,6 +116,22 @@ public class Room {
 
     public void setStatus(RoomStatusEntity status) {
         this.status = status;
+    }
+
+    public User getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(User createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public Activity getChosenActivity() {
+        return chosenActivity;
+    }
+
+    public void setChosenActivity(Activity chosenActivity) {
+        this.chosenActivity = chosenActivity;
     }
 
     public LocalDateTime getCreatedAt() {

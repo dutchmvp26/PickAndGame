@@ -84,8 +84,13 @@
             return roomRepository.getAllRooms();
         }
 
+
         @Transactional
-        public ParticipantDomain joinRoom(String roomCode, String name) {
+        public ParticipantDomain joinRoom(
+                String roomCode,
+                String name,
+                String username
+        ) {
             RoomDomain room = roomRepository.findByRoomCodeForUpdate(normalize(roomCode))
                     .orElseThrow(this::roomNotFound);
 
@@ -107,8 +112,9 @@
 
             ParticipantDomain participant = ParticipantDomain.join(name, room.getId());
 
-            return participantRepository.save(participant);
+            return participantRepository.save(participant, username);
         }
+
 
         @Transactional
         public RoomDomain updateRoom(

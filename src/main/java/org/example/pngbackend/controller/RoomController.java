@@ -7,11 +7,13 @@ import org.example.pngbackend.dto.JoinRoomRequest;
 import org.example.pngbackend.dto.UpdateRoomRequest;
 import org.example.pngbackend.service.RoomService;
 
+
 import jakarta.validation.Valid;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
 
 
 @RestController
@@ -78,13 +80,16 @@ public class RoomController {
         return ResponseEntity.ok(room);
     }
 
+
     @PostMapping("/join")
     public ResponseEntity<ParticipantDomain> joinRoom(
-            @Valid @RequestBody JoinRoomRequest request
+            @Valid @RequestBody JoinRoomRequest request,
+            Authentication authentication
     ) {
         ParticipantDomain participant = roomService.joinRoom(
                 request.getRoomCode(),
-                request.getName()
+                request.getName(),
+                authentication.getName()
         );
 
         return ResponseEntity.ok(participant);
